@@ -20,10 +20,10 @@ const api = axios.create({
   },
 });
 
-// Request Interceptor: Attach JWT Bearer token from localStorage
+// Request Interceptor: Attach JWT Bearer token from sessionStorage
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('pr3_token');
+    const token = sessionStorage.getItem('pr3_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -42,8 +42,8 @@ api.interceptors.response.use(
   (error) => {
     if (error.response && error.response.status === 401) {
       // Clear token if expired or invalid
-      localStorage.removeItem('pr3_token');
-      localStorage.removeItem('pr3_user');
+      sessionStorage.removeItem('pr3_token');
+      sessionStorage.removeItem('pr3_user');
       // Only redirect if not already on the login or register page
       if (
         !window.location.pathname.includes('/login') &&

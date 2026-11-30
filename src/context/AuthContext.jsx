@@ -6,23 +6,23 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
-      const stored = localStorage.getItem('pr3_user');
+      const stored = sessionStorage.getItem('pr3_user');
       return stored ? JSON.parse(stored) : null;
     } catch {
       return null;
     }
   });
 
-  const [token, setToken] = useState(() => localStorage.getItem('pr3_token') || null);
+  const [token, setToken] = useState(() => sessionStorage.getItem('pr3_token') || null);
 
-  // Always false — page renders immediately from localStorage cache.
+  // Always false — page renders immediately from sessionStorage cache.
   // Token is verified silently in the background by the useEffect below.
   const [loading] = useState(false);
 
   // Silently verify token in the background — does NOT block page render
   useEffect(() => {
     const verifyUser = async () => {
-      const savedToken = localStorage.getItem('pr3_token');
+      const savedToken = sessionStorage.getItem('pr3_token');
       if (!savedToken) return; // No session, nothing to verify
 
       try {
@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }) => {
         if (res && res.user) {
           // Silently refresh user data from backend
           setUser(res.user);
-          localStorage.setItem('pr3_user', JSON.stringify(res.user));
+          sessionStorage.setItem('pr3_user', JSON.stringify(res.user));
         }
       } catch {
         // Token is invalid or expired — log the user out silently
@@ -44,15 +44,15 @@ export const AuthProvider = ({ children }) => {
   const login = (tokenData, userData) => {
     setToken(tokenData);
     setUser(userData);
-    localStorage.setItem('pr3_token', tokenData);
-    localStorage.setItem('pr3_user', JSON.stringify(userData));
+    sessionStorage.setItem('pr3_token', tokenData);
+    sessionStorage.setItem('pr3_user', JSON.stringify(userData));
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem('pr3_token');
-    localStorage.removeItem('pr3_user');
+    sessionStorage.removeItem('pr3_token');
+    sessionStorage.removeItem('pr3_user');
   };
 
   const value = {
