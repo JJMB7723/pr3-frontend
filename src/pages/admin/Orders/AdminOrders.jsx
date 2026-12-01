@@ -187,25 +187,43 @@ const AdminOrders = () => {
                       </td>
                       <td>
                         <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-                          <select
-                            value={displayStatus}
-                            onChange={(e) => handleStatusChange(o.id, e.target.value)}
-                            className="pr3-input"
-                            style={{
-                              width: 'auto',
-                              padding: '0.45rem 0.8rem',
-                              fontSize: '0.82rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <option value="pending">pending</option>
-                            <option value="confirmed">confirmed</option>
-                            <option value="processing">processing</option>
-                            <option value="shipped">shipped</option>
-                            <option value="delivered">delivered</option>
-                            <option value="cancelled">cancelled</option>
-                          </select>
+                          {displayStatus.toLowerCase() === 'cancelled' ? (
+                            <span
+                              style={{
+                                padding: '0.45rem 0.8rem',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                borderRadius: 'var(--radius-sm)',
+                                backgroundColor: 'rgba(23, 23, 23, 0.05)',
+                                color: 'rgba(23, 23, 23, 0.55)',
+                                border: '1px solid rgba(23, 23, 23, 0.12)',
+                                whiteSpace: 'nowrap',
+                              }}
+                              title="Cancelled orders cannot be modified"
+                            >
+                              Cancelled (Locked)
+                            </span>
+                          ) : (
+                            <select
+                              value={displayStatus}
+                              onChange={(e) => handleStatusChange(o.id, e.target.value)}
+                              className="pr3-input"
+                              style={{
+                                width: 'auto',
+                                padding: '0.45rem 0.8rem',
+                                fontSize: '0.82rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <option value="pending">pending</option>
+                              <option value="confirmed">confirmed</option>
+                              <option value="processing">processing</option>
+                              <option value="shipped">shipped</option>
+                              <option value="delivered">delivered</option>
+                              <option value="cancelled">cancelled</option>
+                            </select>
+                          )}
                           <Button
                             variant="secondary"
                             onClick={() => setSelectedOrder(o)}
