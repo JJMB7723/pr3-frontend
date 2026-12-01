@@ -362,7 +362,9 @@ const Home = () => {
                           ? CATEGORY_IMAGES.pant
                           : c.name.toLowerCase().includes('short')
                           ? CATEGORY_IMAGES.shorts
-                          : CATEGORY_IMAGES.apparel
+                          : c.name.toLowerCase().includes('jersey')
+                          ? CATEGORY_IMAGES.jersey
+                          : CATEGORY_IMAGES.shirt
                       }
                       alt={c.name}
                       style={{
