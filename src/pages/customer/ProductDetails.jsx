@@ -63,7 +63,11 @@ const ProductDetails = () => {
       return;
     }
 
-    const requestedQty = parseInt(quantity, 10);
+    const parsedQty = parseInt(quantity, 10);
+    const requestedQty = isNaN(parsedQty) || parsedQty < 1 ? 1 : parsedQty;
+    if (quantity === '' || isNaN(parsedQty) || parsedQty < 1) {
+      setQuantity(1);
+    }
     if (isRetailCustomer && requestedQty > MAX_RETAIL_QTY) {
       const msg = `Retail customer orders are limited to a maximum of ${MAX_RETAIL_QTY} units. For larger wholesale quantities, please visit Wholesale Bulk Orders.`;
       setStatusMsg(msg);
@@ -265,7 +269,7 @@ const ProductDetails = () => {
 
           {/* Quantity Selector */}
           <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <label
                 style={{
                   fontWeight: 700,
@@ -275,22 +279,81 @@ const ProductDetails = () => {
               >
                 Quantity:
               </label>
-              <input
-                type="number"
-                min="1"
-                max={isRetailCustomer ? MAX_RETAIL_QTY : (selectedVariant?.inventory?.quantity ?? undefined)}
-                value={quantity}
-                onChange={(e) => {
-                  let val = Math.max(1, parseInt(e.target.value) || 1);
-                  if (isRetailCustomer && val > MAX_RETAIL_QTY) {
-                    val = MAX_RETAIL_QTY;
-                    setStatusMsg(`Retail order limit is ${MAX_RETAIL_QTY} units. Quantity capped at 50.`);
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, (parseInt(q, 10) || 1) - 1))}
+                  aria-label="Decrease quantity"
+                  style={{
+                    width: '36px',
+                    height: '38px',
+                    border: '1px solid rgba(23, 23, 23, 0.2)',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--color-white)',
+                    cursor: 'pointer',
+                    fontWeight: 800,
+                    fontSize: '1.1rem',
+                  }}
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min="1"
+                  max={isRetailCustomer ? MAX_RETAIL_QTY : (selectedVariant?.inventory?.quantity ?? undefined)}
+                  value={quantity}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      setQuantity('');
+                      return;
+                    }
+                    let val = parseInt(raw, 10);
+                    if (isNaN(val)) return;
+                    if (val < 1) {
+                      setQuantity('');
+                      return;
+                    }
+                    if (isRetailCustomer && val > MAX_RETAIL_QTY) {
+                      val = MAX_RETAIL_QTY;
+                      setStatusMsg(`Retail order limit is ${MAX_RETAIL_QTY} units. Quantity capped at 50.`);
+                    }
+                    setQuantity(val);
+                  }}
+                  onBlur={() => {
+                    const parsed = parseInt(quantity, 10);
+                    if (isNaN(parsed) || parsed < 1) {
+                      setQuantity(1);
+                    }
+                  }}
+                  className="pr3-input"
+                  style={{ width: '76px', textAlign: 'center', padding: '0.5rem' }}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity((q) => {
+                      const next = (parseInt(q, 10) || 1) + 1;
+                      if (isRetailCustomer && next > MAX_RETAIL_QTY) return MAX_RETAIL_QTY;
+                      return next;
+                    })
                   }
-                  setQuantity(val);
-                }}
-                className="pr3-input"
-                style={{ width: '80px' }}
-              />
+                  aria-label="Increase quantity"
+                  style={{
+                    width: '36px',
+                    height: '38px',
+                    border: '1px solid rgba(23, 23, 23, 0.2)',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--color-white)',
+                    cursor: 'pointer',
+                    fontWeight: 800,
+                    fontSize: '1.1rem',
+                  }}
+                >
+                  +
+                </button>
+              </div>
             </div>
 
             {isRetailCustomer && quantity >= MAX_RETAIL_QTY && (

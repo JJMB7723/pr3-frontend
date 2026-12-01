@@ -351,6 +351,7 @@ const Cart = () => {
                             </button>
                             <input
                               type="number"
+                              inputMode="numeric"
                               min="1"
                               max={isRetailCustomer ? MAX_RETAIL_QTY : undefined}
                               value={inputQuantities[item.id] !== undefined ? inputQuantities[item.id] : item.quantity}
